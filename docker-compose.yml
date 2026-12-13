@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      # Migration owner (only used by db:migrate, NEVER by runtime API)
+      POSTGRES_USER: vibeshield_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:-CHANGE_ME_OWNER_LOCAL_ONLY}
+      POSTGRES_DB: vibeshield
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibeshield -d vibeshield"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  scanner-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/scanner.Dockerfile
+    read_only: true
+    network_mode: "none"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: "1.0"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    profiles:
+      - workers
+
+volumes:
+  pgdata:

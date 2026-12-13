@@ -1,0 +1,31 @@
+{
+  "name": "vibeshield-vscode",
+  "displayName": "VibeShield Security Autopilot",
+  "description": "Local, privacy-preserving security diagnostics for AI-built applications.",
+  "version": "0.1.0",
+  "publisher": "vibeshield",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Linters", "Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vibeshield.scanActiveFile",
+        "title": "VibeShield: Scan Active File Locally"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@vibeshield/security-rules": "*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0"
+  }
+}

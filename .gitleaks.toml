@@ -1,0 +1,19 @@
+title = "VibeShield Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+# Narrowly scoped allowlist ONLY for deliberate synthetic test fixtures, unit test vectors,
+# placeholder .env.example strings, and local build/runtime caches.
+[allowlist]
+description = "Exclude deliberate synthetic test fixtures, unit test vectors, and .env.example placeholders"
+paths = [
+  '''tests/fixtures/vulnerable-app/.*''',
+  '''tests/unit/security-controls\.test\.ts''',
+  '''tests/unit/kms-providers\.test\.ts''',
+  '''\.env\.example''',
+  '''\.tools/.*''',
+  '''\.next/.*''',
+  '''\.pglite-data/.*''',
+  '''node_modules/.*''',
+]

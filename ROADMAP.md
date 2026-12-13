@@ -1,0 +1,5 @@
+# Roadmap
+
+- **MVP 1 (Complete & Locally Tested)**: Auth, TOTP MFA, WebAuthn Passkeys, Session Revocation, RBAC, PostgreSQL + `FORCE RLS` + `vibeshield_app` Role Separation, Scanner Core, 50+ Fixtures + Precision/Recall Benchmark, 22-route Dashboard (browser-verified), CLI, MCP Server, AutoFix Patch-Hash + Separation-of-Duties, GitHub Webhook HMAC + Replay Protection, Tenant Isolation Tests.
+- **MVP 2 (Complete & Locally Tested)**: Supabase/Vercel/Cloudflare/Firebase/Render/GCP/AWS adapters, Security Passport, Runtime Monitoring with SSRF DNS-Pinning & Redirect Guard, GitHub App Installation Token & PR Creation, CI/SBOM Workflow, Durable `scan_jobs` Queue, KMS Providers (AWS KMS, GCP KMS, Vault Transit, Dev-Local), Backup & Restore Drill.
+- **MVP 3 (Complete Foundations / Pending Infra & External Credentials)**: VS Code Extension (`apps/vscode-extension`), containerized scanner worker (`scanner.Dockerfile` + `worker.py`). Requires Docker + gVisor/microVM runtime, real PostgreSQL 16 + Redis, pinned external scanner binaries, and independent penetration testing before public launch.

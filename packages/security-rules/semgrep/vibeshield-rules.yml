@@ -1,0 +1,32 @@
+rules:
+  - id: vibeshield.js.sqli-template
+    patterns:
+      - pattern: $DB.query(`...${$X}...`)
+    message: Potential SQL injection via template literal interpolation. Use parameterized queries.
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  - id: vibeshield.js.eval-sink
+    pattern: eval($X)
+    message: Dynamic code evaluation via eval() detected.
+    languages: [javascript, typescript]
+    severity: ERROR
+
+  - id: vibeshield.js.tls-disabled
+    pattern: "rejectUnauthorized: false"
+    message: TLS certificate verification is disabled.
+    languages: [javascript, typescript]
+    severity: WARNING
+
+  - id: vibeshield.py.subprocess-shell
+    patterns:
+      - pattern: subprocess.run(..., shell=True, ...)
+    message: subprocess.run with shell=True risks command injection.
+    languages: [python]
+    severity: ERROR
+
+  - id: vibeshield.py.requests-verify-false
+    pattern: requests.$METHOD(..., verify=False, ...)
+    message: TLS certificate verification disabled in Python requests.
+    languages: [python]
+    severity: WARNING

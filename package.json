@@ -1,0 +1,33 @@
+{
+  "name": "vibeshield",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VibeShield - Complete-lifecycle security autopilot for AI-built applications",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:security",
+    "test:unit": "npx tsx --test tests/unit/*.test.ts",
+    "test:integration": "npx tsx --test tests/integration/*.test.ts",
+    "test:security": "npx tsx --test tests/security/*.test.ts",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:dashboard": "npm run dev --workspace=apps/dashboard",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

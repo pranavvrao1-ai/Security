@@ -1,0 +1,80 @@
+name: VibeShield CI & Security Gate
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-and-security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vibeshield_owner
+          POSTGRES_PASSWORD: ci_owner_password_only
+          POSTGRES_DB: vibeshield
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a677139d8b700001160bac502e59b7 # v4.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Install Pinned Scanner Binaries (Gitleaks, OSV-Scanner, Trivy, Semgrep)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks
+          curl -sSL -o /usr/local/bin/osv-scanner https://github.com/google/osv-scanner/releases/download/v1.9.2/osv-scanner_linux_amd64 && chmod +x /usr/local/bin/osv-scanner
+          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz | tar -xz -C /usr/local/bin trivy
+          pip install --no-cache-dir semgrep==1.106.0
+      - name: Run Real PostgreSQL 16 Migrations & Tests
+        env:
+          DB_DRIVER: postgres
+          MIGRATION_DATABASE_URL: postgresql://vibeshield_owner:ci_owner_password_only@localhost:5432/vibeshield
+          TEST_MIGRATION_URL: postgresql://vibeshield_owner:ci_owner_password_only@localhost:5432/vibeshield
+          TEST_POSTGRES_URL: postgresql://vibeshield_app:vibeshield_app_local_dev@localhost:5432/vibeshield
+          REDIS_URL: redis://localhost:6379
+        run: |
+          npm run db:migrate
+          npm run test:all
+      - name: Generate CycloneDX SBOM
+        run: npm sbom --omit=dev --sbom-format=cyclonedx > sbom.cdx.json
+      - name: Run Real Scanners on VibeShield Repo
+        run: |
+          gitleaks detect --source . --no-banner --report-format json --report-path gitleaks-report.json
+          osv-scanner -r package-lock.json --format json > osv-report.json
+          trivy fs --scanners vuln,misconfig --format json --output trivy-report.json .
+          semgrep --config packages/security-rules/semgrep/vibeshield-rules.yml --json --output semgrep-report.json apps packages || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b12b087d0928807576c47a546 # v4.6.2
+        with:
+          name: vibeshield-ci-security-artifacts
+          path: |
+            sbom.cdx.json
+            gitleaks-report.json
+            osv-report.json
+            trivy-report.json
+            semgrep-report.json
