@@ -22,6 +22,7 @@ export async function buildApp(options?: {
     options?.db ??
     (
       await initDatabase({
+        driver: options?.pgliteDataDir ? "pglite" : undefined,
         pgliteDataDir: options?.pgliteDataDir,
       })
     ).db;

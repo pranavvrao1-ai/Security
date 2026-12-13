@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { initDatabase, closeDatabase, withTenantTx, schema } from "../../apps/api/dist/db/index.js";
 
 test("PostgreSQL RLS enforces strict tenant isolation at the SQL layer without WHERE clauses", async () => {
-  const { db } = await initDatabase({ pgliteDataDir: ":memory:" });
+  const { db } = await initDatabase({ driver: "pglite", pgliteDataDir: ":memory:" });
 
   try {
     // Seed Org A and Org B

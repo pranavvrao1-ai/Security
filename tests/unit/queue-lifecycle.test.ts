@@ -4,7 +4,7 @@ import { initDatabase, closeDatabase, schema } from "../../apps/api/dist/db/inde
 import { ScanJobCoordinator } from "../../apps/api/dist/lib/queue.js";
 
 test("ScanJobCoordinator: signed jobs, tamper rejection, idempotency, concurrency limit, retries, dead-letter, and cancellation", async () => {
-  const { db } = await initDatabase({ pgliteDataDir: ":memory:" });
+  const { db } = await initDatabase({ driver: "pglite", pgliteDataDir: ":memory:" });
   const coordinator = new ScanJobCoordinator("test-queue-signing-secret-32chars!");
 
   try {

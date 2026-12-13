@@ -54,6 +54,7 @@ jobs:
       - name: Run Real PostgreSQL 16 Migrations & Tests
         env:
           DB_DRIVER: postgres
+          DATABASE_URL: postgresql://vibeshield_app:vibeshield_app_local_dev@localhost:5432/vibeshield
           MIGRATION_DATABASE_URL: postgresql://vibeshield_owner:ci_owner_password_only@localhost:5432/vibeshield
           TEST_MIGRATION_URL: postgresql://vibeshield_owner:ci_owner_password_only@localhost:5432/vibeshield
           TEST_POSTGRES_URL: postgresql://vibeshield_app:vibeshield_app_local_dev@localhost:5432/vibeshield
