@@ -37,8 +37,8 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-node@39370e3970a677139d8b700001160bac502e59b7 # v4.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           cache: "npm"
@@ -69,7 +69,7 @@ jobs:
           osv-scanner -r package-lock.json --format json > osv-report.json
           trivy fs --scanners vuln,misconfig --format json --output trivy-report.json .
           semgrep --config packages/security-rules/semgrep/vibeshield-rules.yml --json --output semgrep-report.json apps packages || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b12b087d0928807576c47a546 # v4.6.2
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: vibeshield-ci-security-artifacts
           path: |
