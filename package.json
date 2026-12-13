@@ -8,8 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build:packages": "npm run build --workspace=packages/shared-types && npm run build --workspace=packages/security-rules && npm run build --workspace=packages/policy-engine && npm run build --workspace=packages/github-integration && npm run build --workspace=packages/integrations && npm run build --workspace=packages/scanner-core && npm run build --workspace=packages/mcp-server",
+    "build": "npm run build:packages && npm run build --workspace=apps/api && npm run build --workspace=apps/cli && npm run build --workspace=apps/vscode-extension && npm run build --workspace=apps/dashboard",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
     "test": "node --test tests/unit/*.test.mjs",
     "test:all": "npm run test:unit && npm run test:integration && npm run test:security",
     "test:unit": "npx tsx --test tests/unit/*.test.ts",
